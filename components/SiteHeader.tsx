@@ -3,12 +3,13 @@ import { Link, usePathname } from 'expo-router';
 import { T } from './T';
 import { dateLine } from '@/lib/format';
 import { PLACES, SECTIONS } from '@/lib/sections';
-import { colors, fonts, MAX_W, space } from '@/theme';
+import { colors, fonts } from '@/theme';
+import { useContainer } from './hooks';
 
 /** Desktop web header: masthead, section navigation and the dark place bar. Phones use the bottom tabs instead. */
 export function SiteHeader() {
   const path = usePathname();
-  const inner = { width: '100%' as const, maxWidth: MAX_W, alignSelf: 'center' as const, paddingHorizontal: space.lg };
+  const inner = useContainer();
   return (
     <View>
       <View style={{ ...inner, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 16 }}>
@@ -49,19 +50,24 @@ export function SiteHeader() {
       </View>
 
       <View style={{ backgroundColor: colors.ink }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ ...inner, flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4 }}>
-          <T v="kicker" color="#A9B4C0" style={{ marginRight: 12, textTransform: 'uppercase', letterSpacing: 1 }}>Places</T>
-          {PLACES.filter((p) => p.strip).map((p) => {
-            const on = path === `/place/${p.slug}`;
-            return (
-              <Link key={p.slug} href={`/place/${p.slug}` as never} asChild>
-                <Pressable accessibilityRole="link" style={{ paddingVertical: 8, paddingHorizontal: 12, borderBottomWidth: 2, borderBottomColor: on ? '#7FB0E6' : 'transparent' }}>
-                  <T v="small" color={colors.paper} style={{ fontFamily: fonts.sansMedium }}>{p.label}</T>
-                </Pressable>
-              </Link>
-            );
-          })}
-        </ScrollView>
+        {/* The container must live on a plain View here, not on contentContainerStyle: the scroll
+            container is a ROW flex parent, where alignSelf:center would centre vertically and
+            width/maxWidth would pin the strip to the left edge instead of centring it. */}
+        <View style={inner}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4 }}>
+            <T v="kicker" color="#A9B4C0" style={{ marginRight: 12, textTransform: 'uppercase', letterSpacing: 1 }}>Places</T>
+            {PLACES.filter((p) => p.strip).map((p) => {
+              const on = path === `/place/${p.slug}`;
+              return (
+                <Link key={p.slug} href={`/place/${p.slug}` as never} asChild>
+                  <Pressable accessibilityRole="link" style={{ paddingVertical: 8, paddingHorizontal: 12, borderBottomWidth: 2, borderBottomColor: on ? '#7FB0E6' : 'transparent' }}>
+                    <T v="small" color={colors.paper} style={{ fontFamily: fonts.sansMedium }}>{p.label}</T>
+                  </Pressable>
+                </Link>
+              );
+            })}
+          </ScrollView>
+        </View>
       </View>
     </View>
   );

@@ -8,7 +8,7 @@ import { Ticker } from '@/components/Ticker';
 import { LatestRail } from '@/components/LatestRail';
 import { SectionHead, openUrl } from '@/components/Bits';
 import { CompactCard, LeadCard, ListRow, Meta, NumberedPick, StoryLink, StoryRow } from '@/components/Cards';
-import { useData, useDocTitle, useLayout } from '@/components/hooks';
+import { useData, useDocTitle, useLayout, useCols } from '@/components/hooks';
 import { getHome } from '@/lib/content';
 import { PLACES, placeBySlug } from '@/lib/sections';
 import { SITE_NAME, SOCIAL } from '@/lib/config';
@@ -26,10 +26,11 @@ const TIP_URL = process.env.EXPO_PUBLIC_TIP_URL;
 export default function Home() {
   const h = useData(getHome, []);
   const { wide, mid } = useLayout();
+  const byPlaceCol = useCols(2, space.lg);
+  const mosaicCol = useCols(2, space.md);
   useDocTitle(`${SITE_NAME} — News from Kakdwip and around`);
   const desktopWeb = Platform.OS === 'web' && wide; // the site header already shows masthead and place bar
   const [video, ...moreVideos] = h.videos;
-  const cols = wide ? 4 : mid ? 2 : 1;
 
   return (
     <Screen bare>
@@ -64,11 +65,12 @@ export default function Home() {
             <T v="small" color={colors.white} numberOfLines={1} style={{ flex: 1 }}>{h.breaking.title}</T>
           </StoryLink>
         ) : null}
-        <View style={{ flexDirection: wide ? 'row' : 'column', gap: wide ? 40 : space.lg, alignItems: 'flex-start' }}>
-          <View style={{ flex: wide ? 2 : undefined, width: wide ? undefined : '100%' }}>
+        <View style={{ flexDirection: wide ? 'row' : 'column', gap: wide ? 32 : space.lg, alignItems: 'flex-start' }}>
+          {/* 12-col desktop grid: lead = 8 cols, Latest rail = 4 cols */}
+          <View style={{ flex: wide ? 8 : undefined, width: wide ? undefined : '100%', minWidth: 0 }}>
             <LeadCard story={h.lead} wide={wide} />
           </View>
-          <View style={{ flex: wide ? 1 : undefined, width: wide ? undefined : '100%' }}>
+          <View style={{ flex: wide ? 4 : undefined, width: wide ? undefined : '100%', minWidth: 0 }}>
             <LatestRail stories={h.latest} />
           </View>
         </View>
@@ -76,7 +78,7 @@ export default function Home() {
         {/* Numbered picks */}
         <View accessibilityLabel="Today’s picks" style={{ flexDirection: wide ? 'row' : 'column', gap: wide ? 32 : 0, marginTop: space.lg }}>
           {h.picks.map((s, i) => (
-            <View key={s.id} style={{ flex: wide ? 1 : undefined }}>
+            <View key={s.id} style={{ flex: wide ? 1 : undefined, minWidth: 0 }}>
               <NumberedPick story={s} n={i + 1} />
             </View>
           ))}
@@ -91,7 +93,10 @@ export default function Home() {
             const [first, ...rest] = stories;
             const p = placeBySlug(place);
             return (
-              <View key={place} style={{ width: cols === 4 ? '23%' : cols === 2 ? '47.5%' : '100%', gap: 8 }}>
+              <View
+                key={place}
+                style={wide ? { flex: 1, minWidth: 0, gap: 8 } : { width: mid ? byPlaceCol : '100%', gap: 8 }}
+              >
                 <Link href={`/place/${place}` as never} asChild>
                   <Pressable accessibilityRole="link" style={{ borderTopWidth: 3, borderTopColor: colors.ink, paddingTop: 8 }}>
                     <T v="h2" color={colors.accent}>{p?.label} →</T>
@@ -111,7 +116,7 @@ export default function Home() {
           <SectionHead title="People & stories" href="/people" />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.md }} accessibilityLabel="People & stories — scroll sideways">
             {h.people.map((s) => (
-              <StoryLink key={s.id} story={s} style={{ width: wide ? 270 : 230, gap: 8 }}>
+              <StoryLink key={s.id} story={s} style={{ width: wide ? 300 : 230, gap: 8 }}>
                 <Photo cover={s.cover ? { ...s.cover, alt: s.cover.alt } : { alt: 'Portrait' }} ratio={4 / 5} />
                 <T v="h3">{s.title}</T>
                 <T v="small" color={colors.ink2} numberOfLines={3}>{s.standfirst}</T>
@@ -126,13 +131,13 @@ export default function Home() {
         <SectionHead title="Culture & life" href="/culture-life" />
         {wide ? (
           <View style={{ flexDirection: 'row', gap: space.lg }}>
-            <View style={{ flex: 1.3 }}>{h.culture[0] ? <LeadCard story={h.culture[0]} /> : null}</View>
-            <View style={{ flex: 1 }}>{h.culture.slice(1).map((s) => <ListRow key={s.id} story={s} />)}</View>
+            <View style={{ flex: 1.3, minWidth: 0 }}>{h.culture[0] ? <LeadCard story={h.culture[0]} /> : null}</View>
+            <View style={{ flex: 1, minWidth: 0 }}>{h.culture.slice(1).map((s) => <ListRow key={s.id} story={s} />)}</View>
           </View>
         ) : (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
             {h.culture.map((s) => (
-              <View key={s.id} style={{ width: mid ? '48%' : '100%' }}><CompactCard story={s} /></View>
+              <View key={s.id} style={{ width: mid ? mosaicCol : '100%' }}><CompactCard story={s} /></View>
             ))}
           </View>
         )}
@@ -142,7 +147,7 @@ export default function Home() {
       <Wrap style={{ marginTop: space.xl }}>
         <View style={{ flexDirection: mid ? 'row' : 'column', gap: space.lg }}>
           {([['Business', '/business', h.business], ['Education', '/education', h.education], ['Sports', '/sports', h.sports]] as const).map(([t, href, list]) => (
-            <View key={t} style={{ flex: mid ? 1 : undefined }}>
+            <View key={t} style={{ flex: mid ? 1 : undefined, minWidth: 0 }}>
               <Link href={href} asChild>
                 <Pressable accessibilityRole="link" style={{ borderTopWidth: 3, borderTopColor: colors.ink, paddingTop: 8, marginBottom: 4 }}>
                   <T v="h2">{t} →</T>
@@ -158,7 +163,7 @@ export default function Home() {
       <View style={{ backgroundColor: colors.ink, marginTop: space.xl, paddingVertical: space.lg }}>
         <Wrap>
           <View style={{ flexDirection: wide ? 'row' : 'column', gap: wide ? 48 : space.lg }}>
-            <View style={{ flex: wide ? 2 : undefined }}>
+            <View style={{ flex: wide ? 2 : undefined, minWidth: 0 }}>
               <T v="h1" color={colors.paper} accessibilityRole="header">Explore Kakdwip</T>
               {EXPLORE.map((slug) => {
                 const p = PLACES.find((x) => x.slug === slug);
@@ -173,7 +178,7 @@ export default function Home() {
                 );
               })}
             </View>
-            <View style={{ flex: wide ? 1 : undefined, gap: 8 }}>
+            <View style={{ flex: wide ? 1 : undefined, minWidth: 0, gap: 8 }}>
               <T v="h3" color="#A9B4C0">Events (sample — editor to add)</T>
               {[0, 1, 2].map((i) => (
                 <T key={i} color={colors.paper} style={{ borderTopWidth: 1, borderTopColor: '#33404D', paddingVertical: 10 }}>[Event name] · [Date] · [Place]</T>
@@ -188,7 +193,7 @@ export default function Home() {
         <SectionHead title="Video" href="/video" />
         <View style={{ flexDirection: wide ? 'row' : 'column', gap: space.lg }}>
           {video ? (
-            <View style={{ flex: wide ? 2 : undefined, gap: 8 }}>
+            <View style={{ flex: wide ? 2 : undefined, minWidth: 0, gap: 8 }}>
               <Pressable
                 accessibilityRole="link"
                 accessibilityLabel={`Play video: ${video.title}`}
@@ -205,10 +210,10 @@ export default function Home() {
               <Meta story={video} />
             </View>
           ) : null}
-          <View style={{ flex: wide ? 1 : undefined, gap: 4 }}>
+          <View style={{ flex: wide ? 1 : undefined, minWidth: 0, gap: 4 }}>
             {moreVideos.map((s) => (
               <StoryLink key={s.id} story={s} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 8 }}>
-                <View style={{ width: 120 }}><Photo cover={s.cover} ratio={16 / 9} /></View>
+                <View style={{ width: wide ? 160 : 120 }}><Photo cover={s.cover} ratio={16 / 9} /></View>
                 <T v="h3" style={{ flex: 1 }}>{s.title}</T>
               </StoryLink>
             ))}

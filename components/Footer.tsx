@@ -2,10 +2,10 @@ import { Pressable, View } from 'react-native';
 import { Link } from 'expo-router';
 import { T } from './T';
 import { openUrl } from './Bits';
-import { useLayout } from './hooks';
+import { useContainer, useLayout } from './hooks';
 import { PLACES, SECTIONS } from '@/lib/sections';
 import { SOCIAL, SHOW_SAMPLE } from '@/lib/config';
-import { colors, MAX_W, space } from '@/theme';
+import { colors, space } from '@/theme';
 
 const onDark = '#A9B4C0';
 const rule = '#33404D';
@@ -32,9 +32,10 @@ function Col({ title, children, style }: { title: string; children: React.ReactN
 /** Site footer, shown on the web build only. */
 export function Footer() {
   const { wide } = useLayout();
+  const box = useContainer();
   return (
     <View style={{ backgroundColor: colors.ink, marginTop: space.xl }}>
-      <View style={{ width: '100%', maxWidth: MAX_W, alignSelf: 'center', paddingHorizontal: wide ? space.lg : space.md, paddingTop: wide ? 56 : 40, paddingBottom: 24 }}>
+      <View style={{ ...box, paddingTop: wide ? 56 : 40, paddingBottom: 24 }}>
         <View style={{ flexDirection: wide ? 'row' : 'column', gap: wide ? 48 : 28 }}>
           <View style={{ flex: wide ? 1.7 : undefined, gap: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

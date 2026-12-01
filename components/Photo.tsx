@@ -20,7 +20,8 @@ export function Photo({ cover, ratio = 16 / 10, style }: { cover?: Cover; ratio?
   return (
     <View
       accessibilityLabel={cover?.alt ?? 'Photo'}
-      style={[{ width: '100%', aspectRatio: ratio, backgroundColor: colors.paper2, alignItems: 'center', justifyContent: 'center' }, style]}
+      // Label sits in the corner so a centred overlay (e.g. a play button) never lands on it.
+      style={[{ width: '100%', aspectRatio: ratio, backgroundColor: colors.paper2, alignItems: 'flex-start', justifyContent: 'flex-start', padding: 6 }, style]}
     >
       <T v="kicker" color={colors.ink2}>Photo coming</T>
     </View>

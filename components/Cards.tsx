@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Link } from 'expo-router';
 import { colors, space } from '@/theme';
@@ -9,11 +10,27 @@ import { timeAgo } from '@/lib/format';
 import { storyPath } from '@/lib/config';
 import type { Story } from '@/lib/types';
 
-/** Wraps any story UI in a link to its article. */
+/**
+ * Wraps any story UI in a link to its article.
+ *
+ * NOTE: `<Link asChild>` renders through Radix's Slot, which merges the `style` prop by
+ * *spreading* it (`{...slotStyle, ...childStyle}`). A function style —
+ * `style={({ pressed }) => ...}` — spreads to `{}` and is silently dropped on web, taking every
+ * layout style with it. So we keep the style a plain object and track the pressed state
+ * ourselves instead.
+ */
 export function StoryLink({ story, children, style }: { story: Story; children: React.ReactNode; style?: object }) {
+  const [pressed, setPressed] = useState(false);
+  const merged = { ...(style ?? {}), opacity: pressed ? 0.75 : 1 };
   return (
     <Link href={storyPath(story) as never} asChild>
-      <Pressable accessibilityRole="link" accessibilityLabel={story.title} style={({ pressed }) => [style, { opacity: pressed ? 0.75 : 1 }]}>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={story.title}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
+        style={merged}
+      >
         {children}
       </Pressable>
     </Link>

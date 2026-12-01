@@ -3,6 +3,7 @@ import { AccessibilityInfo, Pressable, View } from 'react-native';
 import { T } from './T';
 import { StoryLink } from './Cards';
 import { colors } from '@/theme';
+import { useContainer } from './hooks';
 import type { Story } from '@/lib/types';
 
 /** One-line "Just in" strip that rotates through headlines. Pauses on hover/press and for reduced motion. */
@@ -10,6 +11,7 @@ export function Ticker({ items }: { items: Story[] }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduce, setReduce] = useState(false);
+  const box = useContainer();
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduce).catch(() => {});
   }, []);
@@ -28,7 +30,7 @@ export function Ticker({ items }: { items: Story[] }) {
         {...({ onHoverIn: () => setPaused(true), onHoverOut: () => setPaused(false) } as object)}
         accessibilityLiveRegion="none"
       >
-        <StoryLink story={s} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 16, maxWidth: 1120, width: '100%', alignSelf: 'center' }}>
+        <StoryLink story={s} style={{ ...box, flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 9 }}>
           <T v="kicker" color={colors.white} style={{ backgroundColor: colors.accent, paddingHorizontal: 8, textTransform: 'uppercase' }}>Just in</T>
           <T v="small" numberOfLines={1} style={{ flex: 1 }}>{s.title}</T>
         </StoryLink>

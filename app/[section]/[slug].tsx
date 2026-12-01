@@ -9,7 +9,7 @@ import { BackBar, Kicker, SectionHead, openUrl } from '@/components/Bits';
 import { CompactCard, StoryLink } from '@/components/Cards';
 import { ShareBar } from '@/components/ShareBar';
 import { NotFound } from '@/components/NotFound';
-import { useData, useDocTitle, useLayout } from '@/components/hooks';
+import { useData, useDocTitle, useLayout, useCols } from '@/components/hooks';
 import { getAdjacent, getAllStories, getRelated, getStory } from '@/lib/content';
 import { fmtDateTime, readingMinutes } from '@/lib/format';
 import { SITE_NAME, storyUrl } from '@/lib/config';
@@ -73,6 +73,7 @@ function BlockView({ b }: { b: Block }) {
 
 function Body({ story }: { story: Story }) {
   const { wide } = useLayout();
+  const relCol = useCols(3, space.md);
   const related = useData(() => getRelated(story), [story.id]);
   const adj = useData(() => getAdjacent(story), [story.id]);
   const texts = story.body.flatMap((b) => ('text' in b ? [b.text] : []));
@@ -137,7 +138,7 @@ function Body({ story }: { story: Story }) {
           <SectionHead title="Read more" en="Related" />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
             {related.map((s) => (
-              <View key={s.id} style={{ width: wide ? '31.5%' : '100%' }}>
+              <View key={s.id} style={{ width: wide ? relCol : '100%' }}>
                 <CompactCard story={s} />
               </View>
             ))}

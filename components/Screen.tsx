@@ -1,7 +1,7 @@
 import { Platform, ScrollView, View, type ScrollViewProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, MAX_W, space } from '@/theme';
-import { useLayout } from './hooks';
+import { colors, space } from '@/theme';
+import { useContainer, useLayout } from './hooks';
 import { SiteHeader } from './SiteHeader';
 import { Footer } from './Footer';
 
@@ -13,24 +13,28 @@ const isWeb = Platform.OS === 'web';
  */
 /** Centred content column. Use inside a `bare` Screen so a section can have a full-width background. */
 export function Wrap({ children, style }: { children: React.ReactNode; style?: object }) {
-  const { wide } = useLayout();
-  return (
-    <View style={{ width: '100%', maxWidth: MAX_W, alignSelf: 'center', paddingHorizontal: wide ? space.lg : space.md, ...style }}>
-      {children}
-    </View>
-  );
+  const box = useContainer();
+  return <View style={{ ...box, ...style }}>{children}</View>;
 }
 
-export function Screen({ children, narrow, bare, ...rest }: ScrollViewProps & { narrow?: number; bare?: boolean }) {
+export function Screen({ children, narrow, bare, contentContainerStyle, ...rest }: ScrollViewProps & { narrow?: number; bare?: boolean }) {
   const { wide } = useLayout();
+  const box = useContainer();
+  // The bottom tab bar is absolutely positioned over the scroll view; leave room so the
+  // last block (the footer) is not trapped underneath it.
+  const showTabs = !(Platform.OS === 'web' && wide);
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.paper }}>
-      <ScrollView {...rest} contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={isWeb}>
+      <ScrollView
+        {...rest}
+        contentContainerStyle={[{ flexGrow: 1, paddingBottom: showTabs ? 56 : 0 }, contentContainerStyle]}
+        showsVerticalScrollIndicator={isWeb}
+      >
         {isWeb && wide ? <SiteHeader /> : null}
         {bare ? (
           <View style={{ flex: 1 }}>{children}</View>
         ) : (
-          <View style={{ flex: 1, width: '100%', maxWidth: narrow ?? MAX_W, alignSelf: 'center', paddingHorizontal: wide ? space.lg : space.md, paddingBottom: space.xl }}>
+          <View style={{ flex: 1, ...box, maxWidth: narrow ?? box.maxWidth, paddingBottom: space.xl }}>
             {children}
           </View>
         )}
